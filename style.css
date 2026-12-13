@@ -28,9 +28,8 @@ body:not(.is-loading) #loader{opacity:0;visibility:hidden}
 .screen{position:fixed;inset:0;overflow:hidden;z-index:20;opacity:0;visibility:hidden;cursor:pointer;background:#f2c9a3;
   transition:opacity .9s var(--ease),visibility 0s linear .9s,transform 1.1s var(--ease),filter .9s var(--ease)}
 .screen.active{opacity:1;visibility:visible;transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
-.screen.leaving{transform:scale(1.08);filter:blur(6px)}
 .screen .bg{position:absolute;inset:0;background-size:cover;background-position:center}
-.screen.active .bg{animation:bgIn 2.8s var(--ease) both}
+#intro.active .bg{animation:bgIn 2.8s var(--ease) both}
 @keyframes bgIn{from{transform:scale(1.14);filter:brightness(.75) saturate(.9)}}
 .only-d,.only-m{position:absolute;inset:0}
 body.is-m .only-d,body.is-d .only-m{display:none}
@@ -40,8 +39,8 @@ body.is-m .only-d,body.is-d .only-m{display:none}
 .breath .tl{animation:breath 2.8s ease-in-out 2.6s infinite}
 @keyframes breath{0%,100%{opacity:1}50%{opacity:.45}}
 /* envelope */
-#envelope .bg{transition:transform 1.1s var(--ease-io),opacity .9s ease .25s,filter 1s ease}
-#envelope.opening .bg{transform:scale(1.9);opacity:0;filter:brightness(1.5)}
+#envelope .bg{transition:opacity .9s ease}
+#envelope.opening .bg{opacity:0}
 .seal{position:absolute;left:50%;top:50%;width:min(46vw,46vh);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
 .seal b{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,rgba(255,215,130,.55),rgba(255,215,130,0) 65%);animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{50%{transform:scale(1.15);opacity:.4}}
