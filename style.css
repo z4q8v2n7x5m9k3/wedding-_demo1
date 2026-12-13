@@ -1,0 +1,135 @@
+/* Shikhar & Mokshi — wedding invitation.
+   Layout is generated from the Figma design (design px, scaled to the screen); motion layer on top. */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:#2b1a0b}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body.on-intro{overflow:hidden;height:100%}
+:root{--ease:cubic-bezier(.2,.8,.2,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+
+/* ---------- generated design nodes ---------- */
+.n{position:absolute;left:0;top:0;transform-origin:0 0}
+.mk{position:absolute;left:0;top:0}
+.tl{position:absolute;white-space:pre}
+svg.n{overflow:visible}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.variant{display:none}
+.variant.on,.variant.was{display:block}
+.variant.on{z-index:2}
+.variant.was{z-index:1}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#f6dcbc,#e7b98c 60%,#c98f5e);transition:opacity .9s var(--ease),visibility 0s .9s}
+body:not(.is-loading) #loader{opacity:0;visibility:hidden}
+.ld-ring{width:54px;height:54px;border-radius:50%;border:2px solid rgba(134,91,19,.18);border-top-color:#a87a2c;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- full-screen intro screens ---------- */
+.screen{position:fixed;inset:0;overflow:hidden;z-index:20;opacity:0;visibility:hidden;cursor:pointer;background:#f2c9a3;
+  transition:opacity .9s var(--ease),visibility 0s linear .9s,transform 1.1s var(--ease),filter .9s var(--ease)}
+.screen.active{opacity:1;visibility:visible;transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
+.screen.leaving{transform:scale(1.08);filter:blur(6px)}
+.screen .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.screen.active .bg{animation:bgIn 2.8s var(--ease) both}
+@keyframes bgIn{from{transform:scale(1.14);filter:brightness(.75) saturate(.9)}}
+.only-d,.only-m{position:absolute;inset:0}
+body.is-m .only-d,body.is-d .only-m{display:none}
+#side{cursor:default}
+.screen.active .stage>.n{animation:rise 1.1s var(--ease) both;animation-delay:calc(.35s + var(--i,0) * .16s)}
+@keyframes rise{from{opacity:0;translate:0 26px;filter:blur(6px)}}
+.breath .tl{animation:breath 2.8s ease-in-out 2.6s infinite}
+@keyframes breath{0%,100%{opacity:1}50%{opacity:.45}}
+/* envelope */
+#envelope .bg{transition:transform 1.1s var(--ease-io),opacity .9s ease .25s,filter 1s ease}
+#envelope.opening .bg{transform:scale(1.9);opacity:0;filter:brightness(1.5)}
+.seal{position:absolute;left:50%;top:50%;width:min(46vw,46vh);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.seal b{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,rgba(255,215,130,.55),rgba(255,215,130,0) 65%);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.15);opacity:.4}}
+#envelope.opening .seal{opacity:0;transition:opacity .3s}
+.flash{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle,#fff6dc,rgba(255,236,190,.0) 70%);opacity:0}
+.flash.go{animation:flash 1.3s ease both}
+@keyframes flash{30%{opacity:1}100%{opacity:0}}
+
+/* ---------- main invitation page ---------- */
+.pagebg{position:fixed;inset:0;background-size:cover;background-position:center;display:none;z-index:0}
+body.on-page.is-m .pagebg-m,body.on-page.is-d .pagebg-d{display:block;animation:bgIn 3s var(--ease) both}
+body.is-d .pagebg-d::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,26,11,.4),rgba(43,26,11,0) 32%,rgba(43,26,11,0) 68%,rgba(43,26,11,.4))}
+.page{display:none;position:relative;z-index:1;overflow:hidden}
+.page.active{display:block}
+.page.entering .hero{animation:rise 1.2s var(--ease) both;animation-delay:calc(.25s + var(--i,0) * .12s)}
+/* scroll reveal */
+.rv{opacity:0;translate:0 56px;transition:opacity 1s var(--ease),translate 1.15s var(--ease)}
+.rv.in{opacity:1;translate:0 0}
+.rv.stag>.n{opacity:0;translate:0 26px;transition:opacity .9s var(--ease),translate 1s var(--ease);transition-delay:calc(var(--j,0) * .13s + .1s)}
+.rv.stag.in>.n{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.rv,.rv.stag>.n{opacity:1;translate:none;transition:none}.screen.active .stage>.n,.page.entering .hero,.screen.active .bg{animation:none}}
+
+/* ---------- bottom navigation ---------- */
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:10;height:calc(63px * var(--s,1) + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(124,87,26,.96),rgba(98,66,16,.98));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid rgba(240,199,122,.45);box-shadow:0 -10px 30px rgba(43,26,11,.25)}
+.page.entering .navbar{animation:navUp .9s var(--ease) .9s both}
+@keyframes navUp{from{transform:translateY(110%)}}
+.navstage{position:absolute;left:0;top:0;transform-origin:0 0}
+.navstage [data-scroll]{opacity:.82;transition:opacity .35s,translate .45s var(--ease),filter .35s}
+.navstage [data-scroll]:hover{opacity:.9}
+.navstage [data-scroll].act{opacity:1;translate:0 -2px;filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,220,140,.45))}
+.navstage [data-scroll]:active{translate:0 1px;transition-duration:.1s}
+.navpill{position:absolute;top:4px;height:55px;width:64px;left:0;border-radius:16px;background:linear-gradient(180deg,rgba(255,236,175,.2),rgba(255,236,175,.06));
+  border:1px solid rgba(255,226,160,.35);transition:left .55s var(--ease),width .55s var(--ease),opacity .3s;opacity:0}
+.navpill.on{opacity:1}
+
+/* ---------- interactions ---------- */
+[data-swap],[data-nav],[data-scroll],[data-go],[data-href]{cursor:pointer}
+[data-go]>.n,[data-href]>.n{transition:filter .25s,transform .25s}
+[data-go]:hover>.n,[data-href]:hover>.n{filter:brightness(1.1)}
+[data-go]{transition:translate .25s var(--ease)}
+[data-go]:hover{translate:0 -2px}
+[data-go]:active{translate:0 1px}
+.btn-shine{overflow:hidden}
+.btn-shine::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
+  transform:translateX(-120%);animation:shine 4.5s ease-in-out 2.5s infinite;pointer-events:none}
+@keyframes shine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+/* wardrobe gate */
+.gate{perspective:1100px}
+.door-panel{transition:transform 1.15s var(--ease-io);backface-visibility:hidden}
+.door-knob{transition:opacity .35s}
+.gate-light{position:absolute;left:116px;top:117px;width:246px;height:385px;border-radius:123px 123px 0 0;opacity:0;
+  background:radial-gradient(ellipse at 50% 60%,#fff6d8 0%,#ffd98a 35%,rgba(255,190,90,.0) 75%);transition:opacity 1s ease .15s}
+.gate.opening .gate-light{opacity:1}
+.arrow-hint{animation:nudge 1.8s ease-in-out 1.2s infinite}
+@keyframes nudge{0%,100%{translate:0 0}50%{translate:5px 0}}
+.pbook{animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.pbook .variant{perspective:1400px}
+/* scratch */
+.scratch-canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;touch-action:none;cursor:grab;transition:opacity .6s,transform .6s var(--ease)}
+.scratch-canvas.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+.pop{animation:pop .7s var(--ease) both}
+@keyframes pop{0%{opacity:.2;translate:0 6px}100%{opacity:1;translate:0 0}}
+.spark{position:absolute;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:6}
+/* "tap to open": the envelope sways gently left-right */
+.env-sway{transform-origin:50% 60%;animation:sway 3.2s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:0deg;translate:0 0}20%{rotate:-4deg;translate:-14px 0}45%{rotate:3.5deg;translate:14px 0}65%{rotate:-1.5deg;translate:-5px 0}80%{rotate:0deg;translate:0 0}}
+/* countdown sparkles */
+.flare{animation:flare 5s ease-in-out infinite}
+@keyframes flare{0%,100%{opacity:.75;translate:0 0;filter:brightness(1)}50%{opacity:1;translate:0 -8px;filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,214,120,.7))}}
+/* map + ending */
+.mapcard{position:absolute;inset:0;padding:4px;border-radius:20px;background:linear-gradient(135deg,#865b13,#f0c77a 50%,#865b13);box-shadow:0 14px 34px rgba(99,19,19,.22)}
+.mapcard{padding:0}
+.mapframe{position:absolute;z-index:2;border:0;border-radius:calc(16px * var(--s,1)) calc(16px * var(--s,1)) calc(4px * var(--s,1)) calc(4px * var(--s,1));background:#efe3c8;opacity:0;translate:0 40px;transition:opacity 1s var(--ease),translate 1.15s var(--ease)}
+.mapframe.in{opacity:1;translate:0 0}
+.mapopen{position:absolute;left:0;right:0;bottom:2px}
+.mapopen{display:flex;align-items:center;justify-content:center;height:38px;font:700 15px/1 'Libre Baskerville',serif;color:#fff;text-decoration:none;letter-spacing:.02em}
+.xt sup{font-size:.6em}
+.ending .endmono{filter:drop-shadow(0 6px 18px rgba(134,91,19,.25))}
+.ending.in .endmono{animation:monoGlow 4s ease-in-out 1s infinite}
+@keyframes monoGlow{50%{filter:drop-shadow(0 6px 26px rgba(214,163,82,.6))}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px}
+.digit-tick{animation:tick .45s var(--ease)}
+@keyframes tick{from{opacity:.2;translate:0 -30%}}
+@media (prefers-reduced-motion:reduce){.env-sway,.flare,.pop,.pbook,.arrow-hint,.btn-shine::after,.breath .tl,.seal *{animation:none}}
+@media (prefers-reduced-motion:reduce){.mapframe{opacity:1;translate:none}}
+.ending::before{content:"";position:absolute;left:-30px;right:-30px;top:270px;height:230px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,243,224,.92) 0%,rgba(255,240,218,.75) 45%,rgba(255,240,218,0) 72%);pointer-events:none}
