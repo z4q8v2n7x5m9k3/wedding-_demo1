@@ -22,6 +22,11 @@
   wire('53-458', 'data-href', MAP_URL); wire('79-180', 'data-href', MAP_URL);
   $$('[data-href="MAP"]').forEach(el => el.setAttribute('data-href', MAP_URL));
   $$('[data-go] > .n:first-child, [data-href] > .n:first-child').forEach(el => el.classList.add('btn-shine'));
+  const addCls = (keys, c) => keys.forEach(k => $$(`[data-k="${k}"]`).forEach(e => e.classList.add(c)));
+  addCls(['3-35', '3-38', '3-223', '3-227', '53-458', '79-180', '53-209', '79-144'], 'pbtn');
+  addCls(['53-157', '53-158', '53-159', '53-160', '79-33', '79-34', '79-35', '79-36'], 'cd-box');
+  addCls(COUNTDOWN.flat(), 'cd-num');
+  addCls(['53-162', '53-163', '53-164', '53-165', '79-38', '79-39', '79-40', '79-41'], 'cd-lbl');
   $$('[data-k="3-21"],[data-k="3-200"]').forEach(el => el.classList.add('breath'));     // "tap to open"
   $$('[data-k="3-232"]').forEach(el => el.classList.add('env-sway'));                   // envelope sways left-right
   $$('[data-k="53-155"],[data-k="79-31"],[data-k="3-53"]').forEach(el => el.classList.add('flare')); // countdown sparkles
@@ -47,6 +52,7 @@
       st.style.transform = `translateX(${x}px) scale(${S})`;
       p.style.height = (+st.dataset.h * S) + 'px';
       $('.navstage', p).style.transform = `translateX(${x}px) scale(${S})`;
+      p.style.setProperty('--navx', x + 'px'); p.style.setProperty('--navw', 499 * S + 'px');
     });
     $$('.scratch').forEach(sizeScratch);
     // the live map sits outside the scaled stage (Google Maps mis-renders inside CSS transforms)
@@ -124,6 +130,7 @@
     preparePage(page);
     fitText(page);
     page.classList.remove('entering'); void page.offsetWidth; page.classList.add('entering');
+    if (!page._petals) { page._petals = true; setTimeout(petals, 700); }
     $$('.screen.active').forEach(s => { s.classList.add('leaving'); s.classList.remove('active'); setTimeout(() => s.classList.remove('leaving'), 1000); });
     history.pushState({ pid }, '', '#' + pid);
     spy();
@@ -198,7 +205,7 @@
     page._spy.forEach(s => s.item.classList.toggle('act', s === cur));
     const pill = $('.navpill', page), it = cur.item;
     const l = parseFloat(it.style.left) || 0, w = parseFloat(it.style.width) || 40;
-    pill.style.left = (l + w / 2 - 34) + 'px'; pill.style.width = '68px'; pill.classList.add('on');
+    pill.style.left = (l + w / 2 - 34) + 'px'; pill.classList.add('on');
   }
   addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
 
@@ -252,10 +259,11 @@
       g.classList.add('opening'); openDoors(g);
       inst._busy = true;
       return void setTimeout(() => {
+        anim(from, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.08' }], 450);
         setVariant(inst, from, to);
-        anim(to, [{ opacity: 0, scale: '.86', filter: 'blur(4px)' }, { opacity: 1, scale: '1', filter: 'blur(0)' }], 800);
+        anim(to, [{ opacity: 0, scale: '.9', filter: 'blur(4px)' }, { opacity: 1, scale: '1', filter: 'blur(0)' }], 850);
         setTimeout(() => { g.classList.remove('opening'); closeDoors(g); inst._busy = false; }, 800);
-      }, 900);
+      }, 1350);
     }
     if (inst.classList.contains('pbook')) return flipBook(inst, from, to);
     if ($('.gate', to)) { // back to the closed gate
@@ -277,7 +285,11 @@
   $$('[data-k="3-243"],[data-k="3-244"]').forEach(d => { d.classList.add('door-panel'); d.dataset.t0 = d.style.transform || ''; });
   $$('[data-k="3-246"],[data-k="3-247"]').forEach(d => d.classList.add('door-knob'));
   function openDoors(g) {
-    $$('.door-panel', g).forEach(d => { d.style.transform = `${d.dataset.t0} rotateY(-112deg)`; });
+    $$('.door-panel', g).forEach(d => {
+      const right = d.dataset.k === '3-244';
+      d.style.transformOrigin = right ? `${d.offsetWidth}px 0` : '0 0';
+      d.style.transform = `${d.dataset.t0} rotateY(${right ? 108 : -108}deg)`;
+    });
     $$('.door-knob', g).forEach(d => { d.style.opacity = 0; });
   }
   function closeDoors(g) {
@@ -395,6 +407,22 @@
   $$('.digit-tick').forEach(x => x.classList.remove('digit-tick'));
   COUNTDOWN.flat().forEach(k => $$(`[data-k="${k}"] .tl span`).forEach(sp => { sp.style.display = 'inline-block'; }));
   tick(); setInterval(tick, 1000);
+
+  // ---------- flower petals drifting down on the first visit ----------
+  const PETAL = [['#f6a6b8', '#e0607e'], ['#ffd3dd', '#f08aa4'], ['#ffcf6b', '#f29b1d'], ['#ffe3a3', '#e9b043'], ['#f7b2c4', '#c94369']];
+  function petals() {
+    if (reduce) return;
+    const box = document.createElement('div'); box.className = 'petals'; document.body.appendChild(box);
+    const W = innerWidth, n = W < 700 ? 26 : 40;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'), c = PETAL[i % PETAL.length], sz = 9 + Math.random() * 10;
+      p.style.cssText = `left:${Math.random() * W}px;width:${sz}px;height:${sz * (0.8 + Math.random() * 0.5)}px;` +
+        `background:radial-gradient(circle at 30% 30%,${c[0]},${c[1]});--d:${6 + Math.random() * 4}s;--dl:${Math.random() * 3.2}s;` +
+        `--sx:${(Math.random() * 50 + 20) * (Math.random() < .5 ? -1 : 1)}px;--r0:${Math.random() * 360}deg`;
+      box.appendChild(p);
+    }
+    setTimeout(() => box.remove(), 14000);
+  }
 
   // ---------- ending celebration ----------
   function celebrate() {
